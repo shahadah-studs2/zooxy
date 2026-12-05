@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zooxy | Instant Video Meetings</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="landing-body">
+  <header class="navbar">
+    <div class="logo">Zooxy</div>
+    <div class="theme-switcher">
+      <span>Theme:</span>
+      <button class="theme-btn purple-dot" onclick="setTheme('purple')" title="Purple Theme"></button>
+      <button class="theme-btn green-dot" onclick="setTheme('green')" title="Green Theme"></button>
+      <button class="theme-btn white-dot" onclick="setTheme('white')" title="White Theme"></button>
+    </div>
+  </header>
+
+  <main class="landing-container">
+    <div class="hero-card">
+      <h1>Video calls made simple with <span class="accent-text">Zooxy</span></h1>
+      <p>Create an instant meeting room, share the invite link, and switch between Purple, Green, and White themes.</p>
+
+      <div class="input-group">
+        <input type="text" id="userNameInput" placeholder="Enter your display name..." value="Guest" />
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn primary-btn" onclick="startMeeting()">+ New Meeting</button>
+        <div class="join-box">
+          <input type="text" id="roomLinkInput" placeholder="Paste meeting link or Room ID..." />
+          <button class="btn secondary-btn" onclick="joinExistingMeeting()">Join</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('zooxy-theme', theme);
+    }
+    setTheme(localStorage.getItem('zooxy-theme') || 'purple');
+
+    function generateRoomId() {
+      return 'zooxy-' + Math.random().toString(36).substring(2, 10) + '-' + Date.now().toString(36);
+    }
+
+    function saveName() {
+      const name = document.getElementById('userNameInput').value.trim() || 'Guest';
+      localStorage.setItem('zooxy-username', name);
+    }
+
+    function startMeeting() {
+      saveName();
+      const roomId = generateRoomId();
+      window.location.href = `room.html?room=${encodeURIComponent(roomId)}&host=1`;
+    }
+
+    function joinExistingMeeting() {
+      saveName();
+      let raw = document.getElementById('roomLinkInput').value.trim();
+      if (!raw) return alert('Please paste a meeting link or Room ID.');
+
+      try {
+        if (raw.startsWith('http')) {
+          const url = new URL(raw);
+          const fromParam = url.searchParams.get('room');
+          raw = fromParam || url.pathname.split('/').filter(Boolean).pop();
+        } else if (raw.includes('room=')) {
+          raw = raw.split('room=')[1].split('&')[0];
+        } else if (raw.includes('/')) {
+          raw = raw.split('/').filter(Boolean).pop();
+        }
+      } catch (e) {}
+
+      if (!raw) return alert('Invalid meeting link or Room ID.');
+      window.location.href = `room.html?room=${encodeURIComponent(raw)}`;
+    }
+  </script>
+</body>
+</html>
